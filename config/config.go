@@ -630,7 +630,7 @@ func checkOptionsDust() {
 		logger.Warnln("dust visibility maximum defaulted to 3000")
 	}
 
-	if config.Options.Weather.Dust.VisibilityMinimum > config.Options.Weather.Fog.VisibilityMaximum {
+	if config.Options.Weather.Dust.VisibilityMinimum > config.Options.Weather.Dust.VisibilityMaximum {
 		logger.Errorf("dust minimum visibility is greater than dust maximum visibility")
 		config.Options.Weather.Dust.VisibilityMaximum = 3000
 		config.Options.Weather.Dust.VisibilityMinimum = 300
