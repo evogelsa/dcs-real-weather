@@ -654,7 +654,7 @@ func updateWindLegacy(data *weather.WeatherData, l *lua.LState) error {
 	data.Data[1].Wind.GustMPS = gust
 
 	if err := l.DoString(
-		fmt.Sprintf("mission.weather.groundTurbulence = %0.4f\n", gust),
+		fmt.Sprintf("mission.weather.groundTurbulence = %0.4f\n", gust * weather.MPSToEDUnits),
 	); err != nil {
 		return fmt.Errorf("error updating turbulence: %v", err)
 	}
