@@ -232,6 +232,7 @@ func Validate() {
 	checkOptionsClouds()
 	checkOptionsFog()
 	checkOptionsDust()
+	checkOptionsDate()
 	logger.Infoln("configuration validated")
 }
 
