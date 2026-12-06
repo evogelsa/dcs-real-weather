@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"slices"
 	"time"
 
 	"github.com/evogelsa/DCS-real-weather/v2/logger"
@@ -29,6 +30,37 @@ type Data struct {
 	Temperature    *Temperature `json:"temperature,omitempty"`
 	Visibility     *Visibility  `json:"visibility,omitempty"`
 	Wind           *Wind        `json:"wind,omitempty"`
+}
+
+// Copy returns a deep copy of Data so mutations to pointer and slice fields
+// do not alias the original.
+func (d Data) Copy() Data {
+	cp := d
+
+	cp.Barometer = clonePtr(d.Barometer)
+	cp.Clouds = slices.Clone(d.Clouds)
+	cp.Conditions = slices.Clone(d.Conditions)
+	cp.Dewpoint = clonePtr(d.Dewpoint)
+	if d.Station != nil {
+		cp.Station = clonePtr(d.Station)
+		if d.Station.Geometry != nil {
+			cp.Station.Geometry = clonePtr(d.Station.Geometry)
+			cp.Station.Geometry.Coordinates = slices.Clone(d.Station.Geometry.Coordinates)
+		}
+	}
+	cp.Temperature = clonePtr(d.Temperature)
+	cp.Visibility = clonePtr(d.Visibility)
+	cp.Wind = clonePtr(d.Wind)
+
+	return cp
+}
+
+func clonePtr[T any](p *T) *T {
+	if p == nil {
+		return nil
+	}
+	cp := *p
+	return &cp
 }
 
 type Barometer struct {

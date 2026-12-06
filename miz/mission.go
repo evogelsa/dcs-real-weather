@@ -41,7 +41,7 @@ func UpdateMission(data *weather.WeatherData, windsAloft weather.WindsAloft) err
 	// update weather if enabled
 	if config.Get().Options.Weather.Enable {
 		// remove extra weather data and add copy for output
-		data.Data = []weather.Data{data.Data[0], data.Data[0]}
+		data.Data = []weather.Data{data.Data[0], data.Data[0].Copy()}
 		if err := updateWeather(data, windsAloft, l); err != nil {
 			return fmt.Errorf("error updating weather: %v", err)
 		}
