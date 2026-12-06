@@ -419,7 +419,7 @@ func checkOptionsWind() {
 	}
 
 	if config.Options.Weather.Wind.GustMaximum > 50 {
-		logger.Errorf("gust maximum %f is above 50")
+		logger.Errorf("gust maximum %f is above 50", config.Options.Weather.Wind.GustMaximum)
 		config.Options.Weather.Wind.GustMaximum = 50
 		logger.Warnln("gust maximum defaulted to 50")
 	}
