@@ -74,7 +74,7 @@ func UpdateMission(data *weather.WeatherData, windsAloft weather.WindsAloft) err
 	if tbl, ok := lv.(*lua.LTable); ok {
 		s := serializeTable(tbl, 0)
 		s = "mission = " + s
-		os.WriteFile("mission_unpacked/mission", []byte(s), 0666)
+		os.WriteFile("mission_unpacked/mission", []byte(s), 0o666)
 	} else {
 		return fmt.Errorf("error dumping serialized state")
 	}
@@ -653,7 +653,7 @@ func updateWindLegacy(data *weather.WeatherData, l *lua.LState) error {
 	data.Data[1].Wind.GustMPS = gust
 
 	if err := l.DoString(
-		fmt.Sprintf("mission.weather.groundTurbulence = %0.4f\n", gust * weather.MPSToEDUnits),
+		fmt.Sprintf("mission.weather.groundTurbulence = %0.4f\n", gust*weather.MPSToEDUnits),
 	); err != nil {
 		return fmt.Errorf("error updating turbulence: %v", err)
 	}
@@ -995,7 +995,7 @@ func selectPreset(kind string, base int, precip bool) (string, int) {
 
 	// random select a valid preset from the expanded list
 	preset := validPresets[rand.Intn(len(validPresets))]
-	return preset.Name, rand.Intn(preset.MaxBase-preset.MinBase) + preset.MinBase
+	return preset.Name, util.RandBetween(preset.MinBase, preset.MaxBase)
 }
 
 // presetAllowed checks if a preset is in the disallowed presets inside the
@@ -1015,10 +1015,9 @@ func presetAllowed(preset string) bool {
 func checkFog(data *weather.WeatherData) (visibility, thickness int) {
 	for _, condition := range data.Data[0].Conditions {
 		if slices.Contains(weather.FogCodes(), condition.Code) {
-			thickness = rand.Intn(
-				int(config.Get().Options.Weather.Fog.ThicknessMaximum+0.5)-
-					int(config.Get().Options.Weather.Fog.ThicknessMinimum+0.5),
-			) + int(config.Get().Options.Weather.Fog.ThicknessMinimum+0.5)
+			minThick := int(config.Get().Options.Weather.Fog.ThicknessMinimum + 0.5)
+			maxThick := int(config.Get().Options.Weather.Fog.ThicknessMaximum + 0.5)
+			thickness = util.RandBetween(minThick, maxThick)
 
 			visibility = int(util.Clamp(
 				data.Data[0].Visibility.MetersFloat,

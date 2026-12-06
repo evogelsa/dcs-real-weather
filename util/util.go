@@ -3,6 +3,7 @@ package util
 import (
 	"errors"
 	"math"
+	"math/rand"
 	"time"
 	"unicode/utf8"
 
@@ -135,6 +136,14 @@ func ParseDateDuration(s string) (time.Duration, error) {
 		return 0, errors.New("time: invalid duration " + quote(orig))
 	}
 	return time.Duration(d), nil
+}
+
+// RandBetween returns a random integer in [min, max], or min if max <= min.
+func RandBetween(min, max int) int {
+	if max <= min {
+		return min
+	}
+	return rand.Intn(max-min+1) + min
 }
 
 func quote(s string) string {
