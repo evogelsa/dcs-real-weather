@@ -4,8 +4,8 @@ package versioninfo
 
 const (
 	Major = 2
-	Minor = 5
-	Patch = 1
+	Minor = 6
+	Patch = 0
 	CommitNum = 0
 	Commit = ""
 	Pre = ""
