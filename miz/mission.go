@@ -490,25 +490,21 @@ func updateWind(data *weather.WeatherData, windsAloft weather.WindsAloft, l *lua
 	// set speed to data out
 	data.Data[1].Wind.SpeedMPS = speedGround
 
-	dirGround := int(data.Data[0].Wind.Degrees)
-	dir2000 := windsAloft.WindDirection1900
-	dir8000 := windsAloft.WindDirection7200
-
 	// clamp wind directions to configured values
 	minDir := config.Get().Options.Weather.Wind.DirectionMinimum
 	maxDir := config.Get().Options.Weather.Wind.DirectionMaximum
-	dirGround = util.Clamp(dirGround, minDir, maxDir)
-	dir2000 = util.Clamp(dir2000, minDir, maxDir)
-	dir8000 = util.Clamp(dir8000, minDir, maxDir)
+	dirGround := clampWindDirection(int(data.Data[0].Wind.Degrees), minDir, maxDir)
+	dir2000 := clampWindDirection(windsAloft.WindDirection1900, minDir, maxDir)
+	dir8000 := clampWindDirection(windsAloft.WindDirection7200, minDir, maxDir)
+
+	// set direction to data out
+	data.Data[1].Wind.Degrees = float64(dirGround)
 
 	// DCS expects winds TO direction, but standard everywhere else is
 	// winds from direction. convert here with + 180 % 360
 	dirGround = (dirGround + 180) % 360
 	dir2000 = (dir2000 + 180) % 360
 	dir8000 = (dir8000 + 180) % 360
-
-	// set direction to data out
-	data.Data[1].Wind.Degrees = float64((dirGround + 180) % 360)
 
 	// apply to mission state
 	if err := l.DoString(
@@ -599,9 +595,12 @@ func updateWindLegacy(data *weather.WeatherData, l *lua.LState) error {
 	// clamp wind directions to configured values
 	minDir := config.Get().Options.Weather.Wind.DirectionMinimum
 	maxDir := config.Get().Options.Weather.Wind.DirectionMaximum
-	dirGround = util.Clamp(dirGround, minDir, maxDir)
-	dir2000 = util.Clamp(dir2000, minDir, maxDir)
-	dir8000 = util.Clamp(dir8000, minDir, maxDir)
+	dirGround = clampWindDirection(dirGround, minDir, maxDir)
+	dir2000 = clampWindDirection(dir2000, minDir, maxDir)
+	dir8000 = clampWindDirection(dir8000, minDir, maxDir)
+
+	// set direction to data out
+	data.Data[1].Wind.Degrees = float64(dirGround)
 
 	// DCS expects winds TO direction, but standard everywhere else is
 	// winds from direction. convert here with + 180 % 360
@@ -762,6 +761,17 @@ func updateDate(data *weather.WeatherData, l *lua.LState) error {
 	)
 
 	return nil
+}
+
+// clampWindDirection normalizes dir to [0, 359] and clamps it within
+// [minDir, maxDir], handling ranges that cross north where config validation
+// adds 360 to maxDir.
+func clampWindDirection(dir int, minDir, maxDir float64) int {
+	dir = ((dir % 360) + 360) % 360
+	if maxDir >= 360 && float64(dir) <= (maxDir-360+minDir)/2 {
+		dir += 360
+	}
+	return util.Clamp(dir, minDir, maxDir) % 360
 }
 
 // returns extrapolated wind speed at given height using power law
