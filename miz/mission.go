@@ -545,7 +545,8 @@ func updateWind(data *weather.WeatherData, windsAloft weather.WindsAloft, l *lua
 	)
 
 	// apply gustiness/turbulence to mission
-	gust := data.Data[0].Wind.GustMPS * scaleFactor
+	gustScaleFactor := config.Get().Options.Weather.Wind.GustScaleFactor
+	gust := data.Data[0].Wind.GustMPS * gustScaleFactor
 	minGust := config.Get().Options.Weather.Wind.GustMinimum
 	maxGust := config.Get().Options.Weather.Wind.GustMaximum
 	gust = util.Clamp(gust, minGust, maxGust)
@@ -643,7 +644,8 @@ func updateWindLegacy(data *weather.WeatherData, l *lua.LState) error {
 	)
 
 	// apply gustiness/turbulence to mission
-	gust := data.Data[0].Wind.GustMPS * scaleFactor
+	gustScaleFactor := config.Get().Options.Weather.Wind.GustScaleFactor
+	gust := data.Data[0].Wind.GustMPS * gustScaleFactor
 	minGust := config.Get().Options.Weather.Wind.GustMinimum
 	maxGust := config.Get().Options.Weather.Wind.GustMaximum
 	gust = util.Clamp(gust, minGust, maxGust)

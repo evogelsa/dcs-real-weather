@@ -86,6 +86,7 @@ type Configuration struct {
 				DirectionMinimum float64 `toml:"direction-minimum"`
 				DirectionMaximum float64 `toml:"direction-maximum"`
 				ScaleFactor      float64 `toml:"scale-factor"`
+				GustScaleFactor  float64 `toml:"gust-scale-factor"`
 				Stability        float64 `toml:"stability"`
 				FixedReference   bool    `toml:"fixed-reference"`
 			} `toml:"wind"`
@@ -452,6 +453,10 @@ func checkOptionsWind() {
 
 	if config.Options.Weather.Wind.ScaleFactor == 0 {
 		logger.Warnln("wind scale factor is zero and will result in no winds")
+	}
+
+	if config.Options.Weather.Wind.GustScaleFactor == 0 {
+		logger.Warnln("gust scale factor is zero and will result in no gusts")
 	}
 
 	// add 360 to minimum to cover case where its desired to have min/max
