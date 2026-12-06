@@ -158,7 +158,7 @@ func Init(configName string, overrides Overrideable) {
 		// if config.toml does not exist, create it and exit
 		if errors.Is(err, fs.ErrNotExist) {
 			log.Println("config does not exist, creating one...")
-			err := os.WriteFile(configName, []byte(defaultConfig), 0666)
+			err := os.WriteFile(configName, []byte(defaultConfig), 0o666)
 			if err != nil {
 				log.Fatalf("unable to create %s: %v", configName, err)
 			}
@@ -405,8 +405,8 @@ func checkOptionsWind() {
 
 	if config.Options.Weather.Wind.Minimum > config.Options.Weather.Wind.Maximum {
 		logger.Errorf("wind minimum %f is greater than wind maximum %f", config.Options.Weather.Wind.Minimum, config.Options.Weather.Wind.Maximum)
-		config.Options.Weather.Wind.Minimum = 50
-		config.Options.Weather.Wind.Maximum = 0
+		config.Options.Weather.Wind.Minimum = 0
+		config.Options.Weather.Wind.Maximum = 50
 		logger.Warnln("wind minimum defaulted to 0")
 		logger.Warnln("wind maximum defaulted to 50")
 	}
